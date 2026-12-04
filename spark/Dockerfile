@@ -28,7 +28,7 @@ USER spark
 ENV HOME=/home/spark
 
 CMD ["/opt/spark/bin/spark-submit", \
-     "--master", "local[*]", \
+     "--master", "local[2]", \
      "--conf", "spark.sql.shuffle.partitions=6", \
      "--conf", "spark.sql.session.timeZone=UTC", \
      "/opt/spark/jobs/streaming.py"]

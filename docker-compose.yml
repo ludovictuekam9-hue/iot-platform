@@ -32,9 +32,9 @@ services:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
-      interval: 10s
-      timeout: 15s
-      retries: 10
+      interval: 30s
+      timeout: 30s
+      retries: 5
       start_period: 90s
     networks: [iot-net]
 
@@ -115,9 +115,9 @@ services:
       - mongo-data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 15s
-      retries: 10
+      interval: 30s
+      timeout: 30s
+      retries: 5
       start_period: 90s
     networks: [iot-net]
 

@@ -17,18 +17,16 @@ Idempotence de bout en bout : chaque tâche ÉCRASE ce qu'elle produit, et rien 
 est écrit ne dépend de l'heure d'exécution. Rejouer une journée redonne exactement les
 mêmes documents dans MongoDB et un seul fichier Parquet, identique octet pour octet.
 """
+from __future__ import annotations
+
 import logging
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import pyarrow as pa
-import pyarrow.compute as pc
-import pyarrow.parquet as pq
 from airflow import DAG
 from airflow.exceptions import AirflowException, AirflowFailException
 from airflow.operators.python import PythonOperator
-from pymongo import MongoClient, UpdateOne
 
 log = logging.getLogger(__name__)
 
@@ -43,16 +41,21 @@ BORNES_PHYSIQUES = {  # identiques à celles du simulateur
     "humidite": (0.0, 100.0),
     "vibration": (0.0, 500.0),
 }
-SCHEMA_MESURES = pa.schema([
-    ("capteur_id", pa.string()),
-    ("type", pa.string()),
-    ("valeur", pa.float64()),
-    ("event_time", pa.timestamp("ms", tz="UTC")),
-])
+def schema_mesures():
+    import pyarrow as pa
+
+    return pa.schema([
+        ("capteur_id", pa.string()),
+        ("type", pa.string()),
+        ("valeur", pa.float64()),
+        ("event_time", pa.timestamp("ms", tz="UTC")),
+    ])
 
 
 # --------------------------------------------------------------------------- utilitaires
 def get_db():
+    from pymongo import MongoClient
+
     return MongoClient(MONGO_URL, retryWrites=True, serverSelectionTimeoutMS=15_000,
                        tz_aware=True).get_default_database()
 
@@ -70,8 +73,10 @@ def chemin_export(jour: str) -> Path:
     return DATA_LAKE / "consolidations" / f"date={jour}" / "consolidation.parquet"
 
 
-def ecrire_parquet_atomique(table: pa.Table, chemin: Path):
+def ecrire_parquet_atomique(table, chemin: Path):
     """Écrit dans un fichier temporaire puis renomme : jamais de fichier à moitié écrit."""
+    import pyarrow.parquet as pq
+
     chemin.parent.mkdir(parents=True, exist_ok=True)
     temporaire = chemin.with_suffix(".tmp")
     pq.write_table(table, temporaire, compression="snappy")
@@ -84,6 +89,10 @@ def jour_du_run(context) -> str:
 
 # --------------------------------------------------------------------------- logique métier
 def extraire(db, jour: str) -> dict:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    schema = schema_mesures()
     debut, fin = bornes_journee(jour)
     curseur = db.mesures.find(
         {"event_time": {"$gte": debut, "$lt": fin}},
@@ -96,14 +105,14 @@ def extraire(db, jour: str) -> dict:
     temporaire = chemin.with_suffix(".tmp")
     total, lot = 0, []
     # Écriture par lots de 100 000 lignes : la mémoire reste bornée même avec 5 M mesures/jour
-    with pq.ParquetWriter(temporaire, SCHEMA_MESURES) as writer:
+    with pq.ParquetWriter(temporaire, schema) as writer:
         for doc in curseur:
             lot.append(doc)
             if len(lot) == 100_000:
-                writer.write_table(pa.Table.from_pylist(lot, schema=SCHEMA_MESURES))
+                writer.write_table(pa.Table.from_pylist(lot, schema=schema))
                 total, lot = total + len(lot), []
         if lot:
-            writer.write_table(pa.Table.from_pylist(lot, schema=SCHEMA_MESURES))
+            writer.write_table(pa.Table.from_pylist(lot, schema=schema))
             total += len(lot)
 
     if total == 0:
@@ -115,6 +124,9 @@ def extraire(db, jour: str) -> dict:
 
 
 def controler_qualite(db, jour: str) -> dict:
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
     table = pq.read_table(chemin_staging(jour))
     nb = table.num_rows
     erreurs = []
@@ -143,6 +155,11 @@ def controler_qualite(db, jour: str) -> dict:
 
 
 def consolider(db, jour: str) -> int:
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    from pymongo import UpdateOne
+
     table = pq.read_table(chemin_staging(jour))
     stats = table.group_by(["capteur_id", "type"]).aggregate([
         ("valeur", "mean"),
@@ -178,6 +195,8 @@ def consolider(db, jour: str) -> int:
 
 
 def exporter(db, jour: str) -> str:
+    import pyarrow as pa
+
     documents = list(db.consolidations_quotidiennes.find(
         {"date": jour}, {"_id": 0}).sort([("capteur_id", 1), ("type", 1)]))
     if not documents:
