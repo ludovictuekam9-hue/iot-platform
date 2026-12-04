@@ -8,7 +8,7 @@ Le dépôt public https://github.com/ludovictuekam9-hue/iot-platform contient Co
 
 Trois corrections publiées sur main dans c2d3485 répondent aux défauts observés : imports PyArrow/PyMongo différés dans le DAG, Spark limité à deux cœurs locaux, contrôles de santé Kafka/Mongo espacés de 30 secondes avec délai de 30 secondes. Docker Desktop a ensuite été redémarré par son option normale, qui précise que conteneurs et paramètres sont conservés. Aucun volume n’a été supprimé.
 
-État vérifié : Kafka, MongoDB, Airflow et l’API étaient healthy; le producteur était actif; Spark a été reconstruit et démarré avec local[2]; kafka-init a terminé avec le code 0; le topic iot.mesures existe. L’API a renvoyé dix capteurs avec des mesures horodatées du 4 décembre à 01:58 UTC depuis le réseau Docker. Les journaux Spark confirment les micro-batches bruts et les agrégats, sans erreur persistante observée. Le point de santé Airflow répond depuis Windows. En revanche, curl vers 127.0.0.1:3001 depuis Windows a reçu une réponse vide. Le conteneur API a été recréé pour renouveler son port publié, mais le contrôle Windows qui a suivi n’a pas abouti; l’accès navigateur à l’API reste à confirmer.
+État vérifié : Kafka, MongoDB, Airflow et l’API étaient healthy; le producteur était actif; Spark a été reconstruit et démarré avec local[2]; kafka-init a terminé avec le code 0; le topic iot.mesures existe. L’API a renvoyé dix capteurs avec des mesures horodatées du 4 décembre à 01:58 UTC depuis le réseau Docker. Les journaux Spark confirment les micro-batches bruts et les agrégats, sans erreur persistante observée. Le point de santé Airflow avait répondu depuis Windows juste après le redémarrage. Lors du dernier contrôle, curl vers 127.0.0.1:3001 et 127.0.0.1:8080 a expiré, alors que les contrôles internes Docker indiquaient healthy. L’accès hôte aux ports publiés reste donc à rétablir.
 
 ## Corrections et constats
 
@@ -27,7 +27,7 @@ Au démarrage, Mongo a d’abord répondu lentement et les sondes ont expiré; i
 - git diff --check : passe.
 - Compilation syntaxique des fichiers Python modifiés : passe lors de la validation des corrections.
 - Après redémarrage, docker compose ps -a montrait Kafka, MongoDB, Airflow et API healthy, producteur actif, Spark actif, kafka-init Exited (0).
-- La sonde Kafka a listé iot.mesures; /health de l’API a répondu depuis le réseau Docker; /health d’Airflow a répondu depuis Windows avec métabase et scheduler healthy.
+- La sonde Kafka a listé iot.mesures; /health de l’API a répondu depuis le réseau Docker. Le point de santé Airflow avait répondu depuis Windows immédiatement après le redémarrage; le dernier curl vers les ports hôte 3001 et 8080 a expiré.
 - /api/capteurs a renvoyé dix capteurs et des event_time récents le 4 décembre à 01:58 UTC; les logs Spark indiquent des batches bruts/agrégés jusqu’aux IDs 4375/4146. Cela confirme le trajet Kafka → Spark → MongoDB → API à cet instant.
 - Spark signale néanmoins des batches plus lents que son intervalle de déclenchement de 5 s (environ 5–11 s dans les logs récents); le débit soutenu sur une journée n’est pas établi. Le port hôte de l’API a renvoyé une réponse vide; la recréation du conteneur n’a pas pu être revalidée côté Windows.
 - Les contrôles d’intégration antérieurs (38 cas limites, 8 messages DLQ, doublon neutralisé, 0 doublon de clé et 0 trou dans les fenêtres examinées) sont historiques et ne certifient pas l’état courant. Les événements tardifs injectés empêchent de les présenter comme preuve d’une journée nominale complète.
@@ -42,8 +42,8 @@ La branche main et les commits actifs vérifiés sont attribués à Ludovic Rick
 
 ## Dernières vérifications
 
-1. Vérifier http://localhost:3001/health depuis le navigateur Windows après recréation de l’API, car le dernier curl n’a pas abouti.
+1. Rétablir puis vérifier l’accès Windows aux ports publiés 3001 (API) et 8080 (Airflow); les deux requêtes curl ont expiré au dernier contrôle.
 2. Surveiller la durée des batches Spark et confirmer que la latence reste faible pendant que le flux continue.
 3. Confirmer le chargement du DAG iot_consolidation_quotidienne, puis exécuter le DAG lorsque les données d’une journée UTC complète existent et vérifier le Parquet.
 
-Les corrections sont publiées et le trajet des données a été confirmé. L’accès Windows à l’API, la latence soutenue du traitement et l’exécution du DAG sur une journée complète restent à valider avant de déclarer l’ensemble entièrement certifié.
+Les corrections sont publiées et le trajet des données a été confirmé. Le transfert des ports hôte, la latence soutenue du traitement et l’exécution du DAG sur une journée complète restent à valider avant de déclarer l’ensemble entièrement certifié.
