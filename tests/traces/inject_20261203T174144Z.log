@@ -1,0 +1,41 @@
+# Injection de cas limites -> service-kafka:9092 / iot.mesures — 2026-12-03T17:41:44.731011+00:00
+[doublon    ] partition=0 offset=91983   envoi 1/2                              {"capteur_id": "capteur-9", "type": "vibration", "valeur": 30.14, "event_time": 1796319702733}
+[tardif     ] partition=1 offset=91971   retard=28s event_time=17:41:16.731     {"capteur_id": "capteur-7", "type": "temperature", "valeur": 21.681, "event_time": 1796319676731}
+[tardif     ] partition=1 offset=91972   retard=32s event_time=17:41:12.732     {"capteur_id": "capteur-7", "type": "temperature", "valeur": 21.948, "event_time": 1796319672732}
+[malforme   ] partition=1 offset=91973   valeur nulle                           {"capteur_id": "capteur-7", "type": "humidite", "valeur": null, "event_time": 1796319704733}
+[tardif     ] partition=2 offset=275919  retard=32s event_time=17:41:12.732     {"capteur_id": "capteur-8", "type": "temperature", "valeur": 22.108, "event_time": 1796319672732}
+[tardif     ] partition=2 offset=275920  retard=36s event_time=17:41:08.732     {"capteur_id": "capteur-8", "type": "temperature", "valeur": 22.381, "event_time": 1796319668732}
+[tres_tardif] partition=2 offset=275921  retard=166s event_time=17:38:58.733    {"capteur_id": "capteur-10", "type": "temperature", "valeur": 21.968, "event_time": 1796319538733}
+[tres_tardif] partition=2 offset=275922  retard=152s event_time=17:39:12.733    {"capteur_id": "capteur-3", "type": "temperature", "valeur": 22.55, "event_time": 1796319552733}
+[desordonne ] partition=2 offset=275923  decalage=+0s event_time=17:41:44.733   {"capteur_id": "capteur-3", "type": "temperature", "valeur": 21.887, "event_time": 1796319704733}
+[desordonne ] partition=2 offset=275924  decalage=-4s event_time=17:41:40.733   {"capteur_id": "capteur-3", "type": "temperature", "valeur": 22.239, "event_time": 1796319700733}
+[desordonne ] partition=2 offset=275925  decalage=-2s event_time=17:41:42.733   {"capteur_id": "capteur-3", "type": "temperature", "valeur": 21.755, "event_time": 1796319702733}
+[desordonne ] partition=2 offset=275926  decalage=-6s event_time=17:41:38.733   {"capteur_id": "capteur-3", "type": "temperature", "valeur": 22.087, "event_time": 1796319698733}
+[desordonne ] partition=2 offset=275927  decalage=-1s event_time=17:41:43.733   {"capteur_id": "capteur-3", "type": "temperature", "valeur": 22.334, "event_time": 1796319703733}
+[doublon    ] partition=2 offset=275928  envoi 1/2                              {"capteur_id": "capteur-3", "type": "temperature", "valeur": 22.506, "event_time": 1796319702733}
+[doublon    ] partition=2 offset=275929  envoi 2/2 (identique)                  {"capteur_id": "capteur-3", "type": "temperature", "valeur": 22.506, "event_time": 1796319702733}
+[malforme   ] partition=2 offset=275930  type inconnu                           {"capteur_id": "capteur-8", "type": "pression", "valeur": 1013.0, "event_time": 1796319704733}
+[tardif     ] partition=3 offset=183964  retard=11s event_time=17:41:33.732     {"capteur_id": "capteur-4", "type": "humidite", "valeur": 49.293, "event_time": 1796319693732}
+[tardif     ] partition=3 offset=183965  retard=12s event_time=17:41:32.732     {"capteur_id": "capteur-5", "type": "temperature", "valeur": 21.966, "event_time": 1796319692732}
+[tres_tardif] partition=3 offset=183966  retard=174s event_time=17:38:50.733    {"capteur_id": "capteur-5", "type": "humidite", "valeur": 50.488, "event_time": 1796319530733}
+[tres_tardif] partition=3 offset=183967  retard=154s event_time=17:39:10.733    {"capteur_id": "capteur-5", "type": "humidite", "valeur": 50.167, "event_time": 1796319550733}
+[doublon    ] partition=3 offset=183968  envoi 1/2                              {"capteur_id": "capteur-5", "type": "vibration", "valeur": 29.837, "event_time": 1796319702733}
+[doublon    ] partition=3 offset=183969  envoi 2/2 (identique)                  {"capteur_id": "capteur-5", "type": "vibration", "valeur": 29.837, "event_time": 1796319702733}
+[malforme   ] partition=3 offset=183970  champ valeur manquant                  {"capteur_id": "capteur-5", "type": "humidite", "event_time": 1796319704733}
+[malforme   ] partition=3 offset=183971  pas du JSON                            ceci n'est pas du JSON
+[tardif     ] partition=4 offset=183966  retard=34s event_time=17:41:10.732     {"capteur_id": "capteur-2", "type": "humidite", "valeur": 49.882, "event_time": 1796319670732}
+[tardif     ] partition=4 offset=183967  retard=21s event_time=17:41:23.732     {"capteur_id": "capteur-1", "type": "vibration", "valeur": 30.08, "event_time": 1796319683732}
+[tres_tardif] partition=4 offset=183968  retard=129s event_time=17:39:35.732    {"capteur_id": "capteur-1", "type": "vibration", "valeur": 29.872, "event_time": 1796319575732}
+[malforme   ] partition=4 offset=183969  JSON invalide                          {"capteur_id": "capteur-2", "type": "temperature", "valeur": 21.
+[tardif     ] partition=5 offset=91980   retard=23s event_time=17:41:21.732     {"capteur_id": "capteur-6", "type": "vibration", "valeur": 30.225, "event_time": 1796319681732}
+[tardif     ] partition=5 offset=91981   retard=6s event_time=17:41:38.732      {"capteur_id": "capteur-6", "type": "vibration", "valeur": 29.948, "event_time": 1796319698732}
+[doublon    ] partition=5 offset=91982   envoi 1/2                              {"capteur_id": "capteur-6", "type": "humidite", "valeur": 50.254, "event_time": 1796319702733}
+[doublon    ] partition=5 offset=91983   envoi 2/2 (identique)                  {"capteur_id": "capteur-6", "type": "humidite", "valeur": 50.254, "event_time": 1796319702733}
+[doublon    ] partition=5 offset=91984   envoi 1/2                              {"capteur_id": "capteur-6", "type": "humidite", "valeur": 49.84, "event_time": 1796319702733}
+[doublon    ] partition=5 offset=91985   envoi 2/2 (identique)                  {"capteur_id": "capteur-6", "type": "humidite", "valeur": 49.84, "event_time": 1796319702733}
+[malforme   ] partition=5 offset=91986   valeur non numérique                   {"capteur_id": "capteur-6", "type": "temperature", "valeur": "abc", "event_time": 1796319704733}
+[doublon    ] partition=0 offset=91984   envoi 2/2 (identique)                  {"capteur_id": "capteur-9", "type": "vibration", "valeur": 30.14, "event_time": 1796319702733}
+[malforme   ] partition=0 offset=91985   champ capteur_id manquant              {"type": "vibration", "valeur": 31.2, "event_time": 1796319704733}
+[malforme   ] partition=0 offset=91986   event_time non numérique               {"capteur_id": "capteur-9", "type": "vibration", "valeur": 29.0, "event_time": "hier"}
+# Résumé : {'tardif': 10, 'tres_tardif': 5, 'desordonne': 5, 'doublon': 10, 'malforme': 8} — non confirmés : 0
+# Trace écrite dans tests/traces/inject_20261203T174144Z.log
