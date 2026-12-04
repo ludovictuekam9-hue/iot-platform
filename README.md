@@ -1,5 +1,7 @@
 # Plateforme de supervision IoT en temps réel
 
+**Auteur : Ludovic Rickel TUEKAM**
+
 Pipeline Kafka → Spark Structured Streaming → MongoDB, avec une consolidation batch quotidienne orchestrée par Airflow et une API REST de consultation.
 
 ## Lancement
